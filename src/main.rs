@@ -15,9 +15,11 @@ use serde::{Deserialize, Serialize};
 
 use crate::dns_provider::Dns;
 use crate::domeneshop::DomeneShop;
+use crate::gigahost::Gigahost;
 
 mod dns_provider;
 mod domeneshop;
+mod gigahost;
 
 const VERSION: Option<&str> = option_env!("MORTENLJ_MISE_LIB_VERSION");
 
@@ -31,11 +33,13 @@ struct DomainMap {
 struct Config {
     domain_maps: Vec<DomainMap>,
     log_level: String,
+    provider: String,
 }
 
 fn main() -> Result<()> {
     let config: Config = Figment::new()
         .merge(Serialized::default("log_level", "info"))
+        .merge(Serialized::default("provider", "gigahost"))
         .merge(Toml::file(locate_file("toml")))
         .merge(Yaml::file(locate_file("yaml")))
         .merge(Env::prefixed("BOOTDNS_").split("__"))
@@ -47,7 +51,11 @@ fn main() -> Result<()> {
     info!("Bootdns ({})", version);
     debug!("Configuration: {:#?}", &config);
 
-    let mut dns_provider = DomeneShop::new();
+    let mut dns_provider: Box<dyn Dns> = match config.provider.as_str() {
+        "domeneshop" => Box::new(DomeneShop::new()),
+        "gigahost" => Box::new(Gigahost::new()?),
+        provider => return Err(anyhow!("Unknown DNS provider: {}", provider)),
+    };
     debug!("DNS provider ready ...");
 
     for iface in if_addrs::get_if_addrs()? {
