@@ -184,7 +184,7 @@ impl Dns for DomeneShop {
                         if record.data != ipv4.to_string() {
                             self.update_dns_record(&fqdn, ipv4, domain_id, record.id)?;
                         } else {
-                            info!("{} is already up to date", &fqdn);
+                            info!("{} is already up to date", fqdn);
                         }
                     }
                 }

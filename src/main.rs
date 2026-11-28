@@ -49,7 +49,7 @@ fn main() -> Result<()> {
     let version = VERSION.unwrap_or("<unknown>");
     debug!("Logging initialized ...");
     info!("Bootdns ({})", version);
-    debug!("Configuration: {:#?}", &config);
+    debug!("Configuration: {:#?}", config);
 
     let mut dns_provider: Box<dyn Dns> = match config.provider.as_str() {
         "domeneshop" => Box::new(DomeneShop::new()),
