@@ -53,4 +53,5 @@ jobs:
           name: Release ${{ fromJSON(needs.setup.outputs.version) }}
           draft: false
           prerelease: false
-          files: artifacts/*
+          fail_on_unmatched_files: true
+          files: artifacts/**
